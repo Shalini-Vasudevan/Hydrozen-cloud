@@ -1,0 +1,48 @@
+openapi: 3.1.0
+info:
+  description: Public REST API for Hydrozen uptime monitoring
+  title: Hydrozen API
+  version: 1.0.0
+servers:
+- url: https://api.hydrozen.io/v1
+security:
+- ApiKeyAuth: []
+paths:
+  /monitors:
+    post:
+      operationId: createMonitor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createMonitor_request"
+        required: true
+      responses:
+        "201":
+          description: Monitor created
+      summary: Create a monitor
+components:
+  schemas:
+    createMonitor_request:
+      properties:
+        name:
+          type: string
+        type:
+          enum:
+          - http
+          - ping
+          - tcp
+          type: string
+        url:
+          type: string
+        interval:
+          type: integer
+      required:
+      - interval
+      - name
+      - type
+  securitySchemes:
+    ApiKeyAuth:
+      in: header
+      name: Authorization
+      type: apiKey

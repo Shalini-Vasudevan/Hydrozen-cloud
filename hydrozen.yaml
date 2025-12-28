@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: Hydrozen API
+  description: Public REST API for Hydrozen uptime monitoring
+  version: 1.0.0
+
+servers:
+  - url: https://api.hydrozen.io/v1
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+
+  schemas:
+    Monitor:
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - interval
+        - enabled
+      properties:
+        id:
+          type: string
+          example: mon_123
+        name:
+          type: string
+        type:
+          type: string
+          enum: [http, ping, tcp]
+        url:
+          type: string
+          format: uri
+        interval:
+          type: integer
+          example: 60
+        enabled:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    CreateMonitorRequest:
+      type: object
+      required:
+        - name
+        - type
+        - interval
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [http, ping, tcp]
+        url:
+          type: string
+        interval:
+          type: integer
+
+paths:
+  /monitors:
+    post:
+      summary: Create a monitor
+      operationId: createMonitor
+      tags: [Monitors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMonitorRequest"
+      responses:
+        "201":
+          description: Monitor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+    get:
+      summary: List monitors
+      operationId: listMonitors
+      tags: [Monitors]
+      responses:
+        "200":
+          description: List of monitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Monitor"
+
+  /monitors/{id}:
+    get:
+      summary: Get a monitor
+      operationId: getMonitor
+      tags: [Monitors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Monitor details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+    delete:
+      summary: Delete a monitor
+      operationId: deleteMonitor
+      tags: [Monitors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Monitor deleted
